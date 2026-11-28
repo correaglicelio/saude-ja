@@ -1,0 +1,28 @@
+name: Sondar audio (teste)
+on: workflow_dispatch
+jobs:
+  s:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          python3 - <<'P'
+          import urllib.request, re
+          H={"User-Agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/124.0 Safari/537.36"}
+          u="https://tts-app.ebc.com.br/media/tts/265814.mp3"
+          for m in ("HEAD","GET"):
+              try:
+                  rq=urllib.request.Request(u,headers=dict(H,Range="bytes=0-1023") if m=="GET" else H,method=m); r=urllib.request.urlopen(rq,timeout=30)
+                  print("MP3",m,r.status,{k:v for k,v in r.headers.items() if k.lower() in ("content-type","content-length","accept-ranges","access-control-allow-origin","content-range","cache-control","last-modified","content-disposition")})
+              except Exception as e: print("MP3 ERRO",m,e)
+          x=urllib.request.urlopen(urllib.request.Request("https://agenciabrasil.ebc.com.br/rss/saude/feed.xml",headers=H),timeout=40).read().decode()
+          its=re.findall(r"<item>(.*?)</item>",x,re.S)
+          print("RSS enclosure:", re.findall(r"<enclosure[^>]*>",x)[:3], "tts no rss:", "tts-app" in x)
+          for it in its[:4]:
+              link=re.search(r"<link>(.*?)</link>",it).group(1).strip()
+              try:
+                  b=urllib.request.urlopen(urllib.request.Request(link,headers=H),timeout=40).read().decode("utf-8","replace")
+                  print("ART",link,len(b),"mp3:",sorted(set(re.findall(r'https?://[^"\'\s<>]+\.mp3',b)))[:4],"tts-app:",b.count("tts-app"))
+                  i=b.find("tts-app")
+                  if i>=0: print("   CTX",re.sub(r"\s+"," ",b[max(0,i-300):i+200]))
+              except Exception as e: print("ART ERRO",link,e)
+          P
