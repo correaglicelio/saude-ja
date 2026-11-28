@@ -14,6 +14,7 @@ SAIDA = Path(__file__).resolve().parent.parent / "public" / "data" / "anvisa" / 
 ANVISA = "https://www.gov.br/anvisa/++api++/pt-br/@search?portal_type=News%20Item&sort_on=effective&sort_order=reverse&b_size=25&metadata_fields=effective"
 RSS = [("Agência Brasil", "https://agenciabrasil.ebc.com.br/rss/saude/feed.xml"),
        ("Fiocruz", "https://agencia.fiocruz.br/rss.xml")]
+IGNORAR = re.compile(r"^nav\.", re.I)  # páginas internas que aparecem no feed da Fiocruz ("Nav. ed. pt ...")
 FUSO = timezone(timedelta(hours=-4))  # Mato Grosso
 
 def baixar(url: str, tent: int, espera: int, json_=False):
@@ -41,7 +42,7 @@ def ler_rss(nome: str, url: str):
         try: dt = parsedate_to_datetime(d.group(1).strip()).astimezone(FUSO)
         except Exception: continue  # noqa: BLE001
         titulo, link = limpa(t.group(1)), limpa(l.group(1))
-        if titulo and link.startswith("http"): out.append({"t": titulo, "d": dt.date().isoformat(), "u": link, "f": nome})
+        if titulo and not IGNORAR.search(titulo) and link.startswith("http"): out.append({"t": titulo, "d": dt.date().isoformat(), "u": link, "f": nome})
     return out
 
 def ler_anvisa():
