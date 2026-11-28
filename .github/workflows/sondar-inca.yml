@@ -1,0 +1,29 @@
+name: Sondar INCA (teste)
+on: workflow_dispatch
+jobs:
+  s:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          python3 - <<'P'
+          import urllib.request, re, json
+          H={"User-Agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/124.0 Safari/537.36"}
+          def get(u,n=200000,m="GET"):
+              r=urllib.request.urlopen(urllib.request.Request(u,headers=H,method=m),timeout=40); return r
+          for u in ["https://opendatasus.saude.gov.br/api/3/action/package_show?id=sim",
+                    "https://opendatasus.saude.gov.br/dataset/sim",
+                    "https://www.gov.br/inca/pt-br/acesso-a-informacao/dados-abertos",
+                    "https://www.gov.br/inca/pt-br/assuntos/cancer/numeros/estimativa",
+                    "https://www.gov.br/inca/pt-br/centrais-de-conteudo/aplicativos/atlas-de-mortalidade-por-cancer",
+                    "https://ftp.datasus.gov.br/dissemin/publicos/SIM/CID10/DORES/",
+                    "https://lconteville.github.io/atpbr-site/",
+                    "https://basedosdados.org/dataset/a9bf376a-0317-4be5-82e7-0ff7990a08ae"]:
+              try:
+                  r=get(u); b=r.read(400000).decode("utf-8","replace"); print("OK",u,r.status,len(b))
+                  if "package_show" in u:
+                      for x in json.loads(b)["result"]["resources"]: print("   RES",x.get("name"),x.get("format"),x.get("url"),x.get("last_modified"))
+                  else:
+                      for l in sorted(set(re.findall(r'href="([^"]+\.(?:csv|xlsx?|zip|json|dbc|pdf)[^"]*)"',b,re.I)))[:25]: print("   LINK",l)
+                      for l in sorted(set(re.findall(r'href="([^"]*(?:estimativa|dados-abertos|atlas|mortalidade)[^"]*)"',b,re.I)))[:15]: print("   PAG",l)
+              except Exception as e: print("ERRO",u,e)
+          P
