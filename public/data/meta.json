@@ -1,5 +1,5 @@
 {
- "atualizado_em": "2026-11-09T20:08:42+00:00",
+ "atualizado_em": "2026-11-30T12:55:08+00:00",
  "fonte": "https://apidadosabertos.saude.gov.br/cnes/estabelecimentos",
  "campos": [
   "cnes",
@@ -29,18 +29,18 @@
   "UTI_PEDIATRICO_EXIST",
   "UTI_NEONATAL_EXIST"
  ],
- "leitos_competencia": "202609",
+ "leitos_competencia": "202610",
  "populacao_ano": "2026",
  "brasil": {
-  "unidades": 78709,
+  "unidades": 78701,
   "populacao": 214211951,
-  "leitos_existentes": 523667,
-  "leitos_sus": 354806,
-  "uti_total_exist": 64010,
-  "uti_total_sus": 32103,
-  "uti_adulto_exist": 44097,
-  "uti_pediatrico_exist": 7719,
-  "uti_neonatal_exist": 9880
+  "leitos_existentes": 523730,
+  "leitos_sus": 354970,
+  "uti_total_exist": 64162,
+  "uti_total_sus": 32106,
+  "uti_adulto_exist": 44233,
+  "uti_pediatrico_exist": 7728,
+  "uti_neonatal_exist": 9886
  },
  "tipos": {
   "1": "Posto de saúde",
@@ -57,5 +57,5 @@
   "73": "Pronto atendimento (UPA)",
   "85": "Centro de imunização"
  },
- "total": 78709
+ "total": 78701
 }
