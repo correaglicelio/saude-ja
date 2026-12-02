@@ -820,6 +820,7 @@ button{cursor:pointer}
 .leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--surface); color:var(--ink); box-shadow:var(--shadow)}
 .leaflet-popup-content{margin:12px 14px; font-size:14px; line-height:1.4}
 .leaflet-popup-content b{font-size:15px}
+.leaflet-popup-content .btn{margin-top:8px; padding:6px 12px; font-size:13px}
 .leaflet-container a.leaflet-popup-close-button{color:var(--muted)}
 .leaflet-bar a{background:var(--surface); color:var(--ink); border-bottom-color:var(--line)}
 .leaflet-control-attribution{background:color-mix(in srgb, var(--surface) 85%, transparent)!important; color:var(--muted)!important}
@@ -1442,7 +1443,7 @@ body.ficha-aberta{overflow:hidden}
       <button type="button" data-view="transparencia" aria-pressed="false" data-tema="transp"><svg class="dico" aria-hidden="true"><use href="#d-transp"/></svg><span>Transparência</span></button>
       <button type="button" data-view="painel" aria-pressed="false"><svg class="dico" aria-hidden="true"><use href="#d-painel"/></svg><span>Painel</span></button>
     </nav>
-    <p class="rodape">Dados abertos do Ministério da Saúde e outras fontes oficiais.<br>Criado por <b>Glicélio Corrêa</b><br><a href="mailto:glicelio.santos@edu.mt.gov.br">glicelio.santos@edu.mt.gov.br</a><br>© 2026 · Licença MIT<br><small>versão v24</small></p>
+    <p class="rodape">Dados abertos do Ministério da Saúde e outras fontes oficiais.<br>Criado por <b>Glicélio Corrêa</b><br><a href="mailto:glicelio.santos@edu.mt.gov.br">glicelio.santos@edu.mt.gov.br</a><br>© 2026 · Licença MIT<br><small>versão v25</small></p>
   </header>
 
   <section class="where" aria-label="Escolher local">
@@ -1513,7 +1514,7 @@ body.ficha-aberta{overflow:hidden}
         </div>
         <div class="box" id="box-mun"><h3 id="t-mun">Municípios com mais unidades</h3><div class="tablewrap"><table id="tb-mun"></table></div></div>
         <p class="src" id="src"></p>
-        <p class="autoria">Criado por <b>Glicélio Corrêa</b> · <a href="mailto:glicelio.santos@edu.mt.gov.br">glicelio.santos@edu.mt.gov.br</a><br>© 2026 Glicélio Corrêa · versão v24 · Código sob licença MIT</p>
+        <p class="autoria">Criado por <b>Glicélio Corrêa</b> · <a href="mailto:glicelio.santos@edu.mt.gov.br">glicelio.santos@edu.mt.gov.br</a><br>© 2026 Glicélio Corrêa · versão v25 · Código sob licença MIT</p>
       </div>
     </div>
 
@@ -1737,9 +1738,10 @@ function desenharMapa(enquadrar){
   for (const r of S.filtradas){
     const sel = S.sel === r[C.cnes];
     const m = L.circleMarker([r[C.lat], r[C.lng]], {renderer, radius: sel ? 9 : (S.mun ? 6 : 4), color: sel ? cssVar("--ink") : borda, weight: sel ? 3 : 1, fillColor: cores[GRUPO_DE[r[C.tipo]]], fillOpacity: .92});
-    m.on("click", () => selecionar(r[C.cnes], true));
+    m.on("click", () => { S.abrirPopup = r[C.cnes]; selecionar(r[C.cnes], true); });
     m.bindPopup(() => popup(r), {maxWidth: 280});
     camadaPontos.addLayer(m);
+    if (S.abrirPopup === r[C.cnes]){ S.abrirPopup = null; m.openPopup(); }   // o redesenho do mapa fecharia o balão; reabre no ponto tocado
   }
   if (S.origem){
     L.circleMarker(S.origem, {radius: 8, color: cssVar("--surface"), weight: 3, fillColor: cssVar("--ink"), fillOpacity: 1}).addTo(camadaOrigem)
@@ -1759,7 +1761,7 @@ function enquadrarMapa(){
   }
 }
 function popup(r){
-  return `<b>${esc(titulo(r[C.nome]))}</b><br><span style="color:${corGrupo(GRUPO_DE[r[C.tipo]])};font-weight:700">${esc(TIPO[r[C.tipo]])}</span><br>${esc(endereco(r))}${r[C.tel] ? `<br><span class="phone">${esc(tel(r[C.tel]))}</span>` : ""}<br><span style="color:var(--muted)">${esc(TURNO[r[C.turno]] || "Horário não informado")}</span>${LT(r) ? `<br>${textoLeitos(LT(r))}` : ""}`;
+  return `<b>${esc(titulo(r[C.nome]))}</b><br><span style="color:${corGrupo(GRUPO_DE[r[C.tipo]])};font-weight:700">${esc(TIPO[r[C.tipo]])}</span> · <span style="color:var(--muted)">${esc(TURNO[r[C.turno]] || "Horário não informado")}</span>${r[C.sus] ? "<br>Atende pelo SUS" : ""}<br><button type="button" class="btn" data-ficha="${r[C.cnes]}">Ver ficha da unidade</button>`;
 }
 
 /* ===================== filtros e lista ===================== */
@@ -4056,6 +4058,7 @@ function ligar(){
 
   document.querySelectorAll(".views button").forEach(b => b.addEventListener("click", () => setView(b.dataset.view)));
   document.querySelectorAll(".tabbar button").forEach(b => b.addEventListener("click", () => setMobile(b.dataset.m)));
+  document.addEventListener("click", e => { const bt = e.target.closest("button[data-ficha]"); if (bt){ map?.closePopup(); abrirFicha(+bt.dataset.ficha); } });
   $("#tb-mun").addEventListener("click", e => {
     const un = e.target.closest("tr[data-cnes]"); if (un){ abrirFicha(+un.dataset.cnes); return; }
     const tr = e.target.closest("tr[data-mun]"); if (!tr) return;
