@@ -828,6 +828,9 @@ button{cursor:pointer}
 .legend{position:absolute; left:calc(12px + env(safe-area-inset-left,0px)); bottom:calc(12px + env(safe-area-inset-bottom,0px)); z-index:500; background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:8px 10px; font-size:12.5px; display:grid; gap:3px; box-shadow:var(--shadow)}
 .legend span{display:flex; align-items:center; gap:7px}
 .legend i{width:9px; height:9px; border-radius:50%; background:var(--c)}
+.legend .leg-sep{border-top:1px solid var(--line); padding-top:6px; margin-top:2px}
+.legend i.ori{width:12px; height:12px; margin:-1px; border:2px solid var(--surface); box-shadow:0 0 0 1px var(--line)}
+.legend i.sel{width:11px; height:11px; background:var(--muted); border:2px solid var(--ink)}
 .maptag{position:absolute; right:calc(12px + env(safe-area-inset-right,0px)); top:12px; z-index:500; background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:6px 10px; font-size:12.5px; color:var(--muted); max-width:min(320px, 60%)}
 
 /* ---------- painel ---------- */
@@ -1443,7 +1446,7 @@ body.ficha-aberta{overflow:hidden}
       <button type="button" data-view="transparencia" aria-pressed="false" data-tema="transp"><svg class="dico" aria-hidden="true"><use href="#d-transp"/></svg><span>Transparência</span></button>
       <button type="button" data-view="painel" aria-pressed="false"><svg class="dico" aria-hidden="true"><use href="#d-painel"/></svg><span>Painel</span></button>
     </nav>
-    <p class="rodape">Dados abertos do Ministério da Saúde e outras fontes oficiais.<br>Criado por <b>Glicélio Corrêa</b><br><a href="mailto:glicelio.santos@edu.mt.gov.br">glicelio.santos@edu.mt.gov.br</a><br>© 2026 · Licença MIT<br><small>versão v25</small></p>
+    <p class="rodape">Dados abertos do Ministério da Saúde e outras fontes oficiais.<br>Criado por <b>Glicélio Corrêa</b><br><a href="mailto:glicelio.santos@edu.mt.gov.br">glicelio.santos@edu.mt.gov.br</a><br>© 2026 · Licença MIT<br><small>versão v26</small></p>
   </header>
 
   <section class="where" aria-label="Escolher local">
@@ -1514,7 +1517,7 @@ body.ficha-aberta{overflow:hidden}
         </div>
         <div class="box" id="box-mun"><h3 id="t-mun">Municípios com mais unidades</h3><div class="tablewrap"><table id="tb-mun"></table></div></div>
         <p class="src" id="src"></p>
-        <p class="autoria">Criado por <b>Glicélio Corrêa</b> · <a href="mailto:glicelio.santos@edu.mt.gov.br">glicelio.santos@edu.mt.gov.br</a><br>© 2026 Glicélio Corrêa · versão v25 · Código sob licença MIT</p>
+        <p class="autoria">Criado por <b>Glicélio Corrêa</b> · <a href="mailto:glicelio.santos@edu.mt.gov.br">glicelio.santos@edu.mt.gov.br</a><br>© 2026 Glicélio Corrêa · versão v26 · Código sob licença MIT</p>
       </div>
     </div>
 
@@ -1730,9 +1733,16 @@ function iniciarMapa(estados){
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { camadaEstados.setStyle({color: cssVar("--map-edge"), fillColor: cssVar("--map-land")}); desenharMapa(); });
 }
 
+function atualizarLegenda(){
+  const el = $("#legend"); if (!el) return;
+  let h = GRUPOS.map(g => `<span style="--c:var(--g-${g.id})"><i></i>${g.nome}</span>`).join("");
+  if (S.origem) h += `<span class="leg-sep" style="--c:var(--ink)"><i class="ori"></i>${S.origemTipo === "gps" ? "Você está aqui" : "Centro de " + esc(MUN_POR_ID.get(S.mun)?.[1] || "município")}</span>`;
+  if (S.sel) h += `<span style="--c:transparent"><i class="sel"></i>Unidade escolhida</span>`;
+  if (el._h !== h){ el.innerHTML = h; el._h = h; }
+}
 function desenharMapa(enquadrar){
   if (!map) return;
-  camadaPontos.clearLayers(); camadaOrigem.clearLayers();
+  camadaPontos.clearLayers(); camadaOrigem.clearLayers(); atualizarLegenda();
   const cores = {}; GRUPOS.forEach(g => cores[g.id] = corGrupo(g.id));
   const borda = cssVar("--surface");
   for (const r of S.filtradas){
@@ -4034,7 +4044,7 @@ function ligar(){
   $("#gps").addEventListener("click", pertoDeMim);
 
   $("#chips").innerHTML = GRUPOS.map(g => `<button type="button" class="chip" data-g="${g.id}" aria-pressed="true" style="--c:var(--g-${g.id})"><i></i>${g.nome}</button>`).join("");
-  $("#legend").innerHTML = GRUPOS.map(g => `<span style="--c:var(--g-${g.id})"><i></i>${g.nome}</span>`).join("");
+  atualizarLegenda();
   $("#chips").addEventListener("click", e => {
     const b = e.target.closest(".chip"); if (!b) return;
     const g = b.dataset.g;
