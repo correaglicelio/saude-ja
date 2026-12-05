@@ -1449,7 +1449,7 @@ body.ficha-aberta{overflow:hidden}
       <button type="button" data-view="transparencia" aria-pressed="false" data-tema="transp"><svg class="dico" aria-hidden="true"><use href="#d-transp"/></svg><span>Transparência</span></button>
       <button type="button" data-view="painel" aria-pressed="false"><svg class="dico" aria-hidden="true"><use href="#d-painel"/></svg><span>Painel</span></button>
     </nav>
-    <p class="rodape">Dados abertos do Ministério da Saúde e outras fontes oficiais.<br>Criado por <b>Glicélio Corrêa</b><br><a href="mailto:glicelio.santos@edu.mt.gov.br">glicelio.santos@edu.mt.gov.br</a><br>© 2026 · Licença MIT<br><small>versão v27</small></p>
+    <p class="rodape">Dados abertos do Ministério da Saúde e outras fontes oficiais.<br>Criado por <b>Glicélio Corrêa</b><br><a href="mailto:glicelio.santos@edu.mt.gov.br">glicelio.santos@edu.mt.gov.br</a><br>© 2026 · Licença MIT<br><small>versão v28</small></p>
   </header>
 
   <section class="where" aria-label="Escolher local">
@@ -1520,7 +1520,7 @@ body.ficha-aberta{overflow:hidden}
         </div>
         <div class="box" id="box-mun"><h3 id="t-mun">Municípios com mais unidades</h3><div class="tablewrap"><table id="tb-mun"></table></div></div>
         <p class="src" id="src"></p>
-        <p class="autoria">Criado por <b>Glicélio Corrêa</b> · <a href="mailto:glicelio.santos@edu.mt.gov.br">glicelio.santos@edu.mt.gov.br</a><br>© 2026 Glicélio Corrêa · versão v27 · Código sob licença MIT</p>
+        <p class="autoria">Criado por <b>Glicélio Corrêa</b> · <a href="mailto:glicelio.santos@edu.mt.gov.br">glicelio.santos@edu.mt.gov.br</a><br>© 2026 Glicélio Corrêa · versão v28 · Código sob licença MIT</p>
       </div>
     </div>
 
@@ -1590,7 +1590,7 @@ body.ficha-aberta{overflow:hidden}
     <div class="panel" id="arbo" hidden>
       <div class="panel-inner">
         <div class="panel-head">
-          <div class="ph-tit"><span class="ptile ptile-arbo" aria-hidden="true"><svg class="dico"><use href="#d-mosq"/></svg></span><div><h2>Doenças</h2><p>Dengue e chikungunya (InfoDengue, Fiocruz) e gripe, covid e VSR (SRAG, Ministério da Saúde), semana a semana</p></div></div>
+          <div class="ph-tit"><span class="ptile ptile-arbo" aria-hidden="true"><svg class="dico"><use href="#d-mosq"/></svg></span><div><h2>Doenças</h2><p>Dengue e chikungunya (InfoDengue, Fiocruz), semana a semana</p></div></div>
           <div class="exports"><button class="btn" id="ar-csv" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 19h16"/></svg>Baixar CSV</button></div>
         </div>
         <div id="ar-body"></div>
@@ -3178,13 +3178,11 @@ async function renderArbo(){
   let d = null;
   try { d = await carregarArbo(uf); } catch {}
   if (uf !== S.uf) return;
-  const temZ = !!d && Object.values(d.m).some(v => v.z), dis = ["d", "c", ...(temZ ? ["z"] : []), "g"];
+  const temZ = !!d && Object.values(d.m).some(v => v.z), dis = ["d", "c", ...(temZ ? ["z"] : [])];
   if (!dis.includes(S.arboD)) S.arboD = "d";
   const topo = ult => `<div class="ar-top"><div class="escopo" role="group" aria-label="Doença">${dis.map(k => `<button type="button" data-arbod="${k}" aria-pressed="${k === S.arboD}">${k === "g" ? "Gripe e covid" : ARBO_D[k]}</button>`).join("")}</div>
     ${ult ? `<span class="ar-sem">Dados até a ${rotSE(ult)}</span>` : ""}</div>
-    <p class="ar-aviso"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg><span>${S.arboD === "g"
-      ? "<b>Gripe e covid</b> são atualizadas todos os dias pelo Ministério da Saúde. As últimas semanas ainda podem receber correções."
-      : "<b>Dengue, chikungunya e zika</b> têm atraso de 2 a 3 semanas: dependem das notificações enviadas pelos municípios. As semanas mais recentes ainda estão incompletas e podem aumentar."}</span></p>`;
+    <p class="ar-aviso"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg><span><b>Dengue, chikungunya e zika</b> têm atraso de 2 a 3 semanas: dependem das notificações enviadas pelos municípios. As semanas mais recentes ainda estão incompletas e podem aumentar.</span></p>`;
   if (S.arboD === "g"){ try { await carregarSRAG(uf); } catch {} if (uf !== S.uf) return; return renderSRAG(body, topo(SRAG.meta?.ultima_semana)); }
   if (!d){ body.innerHTML = topo() + semDadosUF("dengue", ARBO.meta, "7-coletar-dengue.bat"); $("#ar-src").innerHTML = ""; return; }
   const dz = S.arboD, nomeD = ARBO_D[dz], ses = d.se, ult = ses.at(-1), ano = Math.floor(ult / 100);
@@ -3820,7 +3818,6 @@ async function renderResumo(){
       cardResumo("rem", "d-remedio", "--c1:#7A3E8F;--c2:#DCC0E6", "Remédios", rem, "remedios"),
       cardResumo("vac", "d-vacina", "--c1:var(--verde)", "Vacinação", vac, "vacinas-gestor", nV),
       cardResumo("ar", "d-mosq", "--c1:#65751D;--c2:#D3DCA2", "Dengue", ar, "arbo", nAr),
-      cardResumo("sr", "d-virus", "--c1:#2a78d6;--c2:#B7D3F6", "Gripe e covid (SRAG)", sr, "arbo-gripe", nSr),
       cardResumo("sg", "d-sangue", "--c1:#D7263D;--c2:#F3A9B3", "Doar sangue", resumoSangue(), "sangue"),
       cardResumo("tr", "d-transp", "--c1:#B7791F;--c2:#F1D9A6", "Gastos com saúde", tr, "transparencia", nT),
     ].join("");
