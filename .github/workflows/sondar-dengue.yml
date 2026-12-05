@@ -1,0 +1,18 @@
+name: Sondar dengue (teste)
+on: workflow_dispatch
+jobs:
+  s:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          python3 - <<'P'
+          import urllib.request, json, datetime
+          for nome,g in [("Pontes e Lacerda",5106752),("Cuiabá",5103403),("São Paulo",3550308),("Rio",3304557),("Goiânia",5208707)]:
+              for d in ("dengue","chikungunya"):
+                  u=f"https://info.dengue.mat.br/api/alertcity?geocode={g}&disease={d}&format=json&ew_start=44&ew_end=53&ey_start=2026&ey_end=2026"
+                  try:
+                      x=json.load(urllib.request.urlopen(urllib.request.Request(u,headers={"User-Agent":"Mozilla/5.0"}),timeout=60))
+                      f=lambda r: (r["SE"], datetime.datetime.utcfromtimestamp(r["data_iniSE"]/1000).date().isoformat() if r.get("data_iniSE") else None, r.get("casos"), r.get("nivel"))
+                      print("DEN",nome,d,[f(r) for r in sorted(x,key=lambda r:r["SE"])][-4:])
+                  except Exception as e: print("DEN ERRO",nome,d,e)
+          P
