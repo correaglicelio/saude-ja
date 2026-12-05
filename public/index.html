@@ -1201,6 +1201,9 @@ details.lista .sg-req{margin-top:8px}
 #a-body{display:flex; flex-direction:column; gap:14px}
 .ar-top{display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap}
 .ar-top .escopo{margin:0}
+.ar-aviso{display:flex; gap:8px; align-items:flex-start; margin:8px 0 12px; padding:9px 12px; border-radius:10px; background:var(--surface-2,var(--bg)); border:1px solid var(--line); font-size:13px; line-height:1.4; color:var(--muted)}
+.ar-aviso svg{flex:0 0 auto; width:16px; height:16px; margin-top:1px}
+.ar-aviso b{color:var(--ink)}
 .ar-sem{font-size:13.5px; color:var(--muted); font-weight:600}
 .nv{display:inline-flex; align-items:center; gap:6px; border-radius:999px; padding:2px 10px 2px 8px; font-weight:700; font-size:12.5px; white-space:nowrap; background:color-mix(in srgb, var(--nvc) 16%, var(--surface)); color:var(--ink)}
 .nv i{width:10px; height:10px; border-radius:50%; background:var(--nvc); flex:none}
@@ -1446,7 +1449,7 @@ body.ficha-aberta{overflow:hidden}
       <button type="button" data-view="transparencia" aria-pressed="false" data-tema="transp"><svg class="dico" aria-hidden="true"><use href="#d-transp"/></svg><span>Transparência</span></button>
       <button type="button" data-view="painel" aria-pressed="false"><svg class="dico" aria-hidden="true"><use href="#d-painel"/></svg><span>Painel</span></button>
     </nav>
-    <p class="rodape">Dados abertos do Ministério da Saúde e outras fontes oficiais.<br>Criado por <b>Glicélio Corrêa</b><br><a href="mailto:glicelio.santos@edu.mt.gov.br">glicelio.santos@edu.mt.gov.br</a><br>© 2026 · Licença MIT<br><small>versão v26</small></p>
+    <p class="rodape">Dados abertos do Ministério da Saúde e outras fontes oficiais.<br>Criado por <b>Glicélio Corrêa</b><br><a href="mailto:glicelio.santos@edu.mt.gov.br">glicelio.santos@edu.mt.gov.br</a><br>© 2026 · Licença MIT<br><small>versão v27</small></p>
   </header>
 
   <section class="where" aria-label="Escolher local">
@@ -1517,7 +1520,7 @@ body.ficha-aberta{overflow:hidden}
         </div>
         <div class="box" id="box-mun"><h3 id="t-mun">Municípios com mais unidades</h3><div class="tablewrap"><table id="tb-mun"></table></div></div>
         <p class="src" id="src"></p>
-        <p class="autoria">Criado por <b>Glicélio Corrêa</b> · <a href="mailto:glicelio.santos@edu.mt.gov.br">glicelio.santos@edu.mt.gov.br</a><br>© 2026 Glicélio Corrêa · versão v26 · Código sob licença MIT</p>
+        <p class="autoria">Criado por <b>Glicélio Corrêa</b> · <a href="mailto:glicelio.santos@edu.mt.gov.br">glicelio.santos@edu.mt.gov.br</a><br>© 2026 Glicélio Corrêa · versão v27 · Código sob licença MIT</p>
       </div>
     </div>
 
@@ -3178,7 +3181,10 @@ async function renderArbo(){
   const temZ = !!d && Object.values(d.m).some(v => v.z), dis = ["d", "c", ...(temZ ? ["z"] : []), "g"];
   if (!dis.includes(S.arboD)) S.arboD = "d";
   const topo = ult => `<div class="ar-top"><div class="escopo" role="group" aria-label="Doença">${dis.map(k => `<button type="button" data-arbod="${k}" aria-pressed="${k === S.arboD}">${k === "g" ? "Gripe e covid" : ARBO_D[k]}</button>`).join("")}</div>
-    ${ult ? `<span class="ar-sem">Dados até a ${rotSE(ult)}</span>` : ""}</div>`;
+    ${ult ? `<span class="ar-sem">Dados até a ${rotSE(ult)}</span>` : ""}</div>
+    <p class="ar-aviso"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg><span>${S.arboD === "g"
+      ? "<b>Gripe e covid</b> são atualizadas todos os dias pelo Ministério da Saúde. As últimas semanas ainda podem receber correções."
+      : "<b>Dengue, chikungunya e zika</b> têm atraso de 2 a 3 semanas: dependem das notificações enviadas pelos municípios. As semanas mais recentes ainda estão incompletas e podem aumentar."}</span></p>`;
   if (S.arboD === "g"){ try { await carregarSRAG(uf); } catch {} if (uf !== S.uf) return; return renderSRAG(body, topo(SRAG.meta?.ultima_semana)); }
   if (!d){ body.innerHTML = topo() + semDadosUF("dengue", ARBO.meta, "7-coletar-dengue.bat"); $("#ar-src").innerHTML = ""; return; }
   const dz = S.arboD, nomeD = ARBO_D[dz], ses = d.se, ult = ses.at(-1), ano = Math.floor(ult / 100);
