@@ -1,5 +1,5 @@
 {
- "atualizado_em": "2026-11-30T23:16:50+00:00",
+ "atualizado_em": "2026-12-07T12:47:10+00:00",
  "fp": {
   "meses": [
    "201612",
@@ -147,7 +147,7 @@
   "fonte": "https://dadosabertos.saude.gov.br/dataset/mgdi-programa-farmacia-popular-do-brasil"
  },
  "precos": {
-  "periodo": "19/11/2025 a 19/11/2026",
+  "periodo": "26/11/2025 a 26/11/2026",
   "fonte": "https://dadosabertos.saude.gov.br/dataset/bps",
   "campos_item": [
    "catmat",

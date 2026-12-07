@@ -9,7 +9,8 @@
   "2026-07",
   "2026-08",
   "2026-09",
-  "2026-11"
+  "2026-11",
+  "2026-12"
  ],
  "nomes": {
   "INF3": "vacina influenza trivalente (fragmentada, inativada)",
@@ -124,7 +125,8 @@
   "DILVFA": "diluente para vacina febre amarela (atenuada)",
   "DILVR emb de galinha": "diluente para vacina raiva (inativada)",
   "COV19-Sput": "vacina covid-19 (recombinante)",
-  "NaCl 0,9%": "cloreto de sódio, solução injetável - 0,9%"
+  "NaCl 0,9%": "cloreto de sódio, solução injetável - 0,9%",
+  "clesrovimabe": "clesrovimabe"
  },
  "doses": {
   "2026-09": 11781477,
@@ -136,9 +138,10 @@
   "2026-07": 14997721,
   "2026-06": 17765669,
   "2026-08": 17107798,
-  "2026-11": 5084936
+  "2026-11": 5084936,
+  "2026-12": 2298341
  },
  "pop_ano": 2025,
- "gerado_em": "2026-11-30T23:22:26+00:00",
+ "gerado_em": "2026-12-07T12:49:18+00:00",
  "fonte": "SI-PNI, Doses aplicadas pelo Programa Nacional de Imunizações (dadosabertos.saude.gov.br)"
 }
