@@ -1316,12 +1316,12 @@ async function renderFrescor(){
   if (!c || !c.modulos) { box.hidden = true; return; }
   if (ANVISA === undefined) ANVISA = await getJSON("data/anvisa/avisos.json").catch(() => null);
   const mod = {...c.modulos}; if (ANVISA?.coletado_em) mod.noticias = ANVISA.coletado_em;
-  const linhas = [...FRESCOR, ["noticias", "Notícias da saúde", "Agência Brasil e Fiocruz", 36]].filter(f => mod[f[0]]);
+  const linhas = [...FRESCOR, ["noticias", "Notícias da saúde", "Agência Brasil e Fiocruz", 36]];
   let atrasados = 0;
   const fm = t => new Date(t).toLocaleString("pt-BR", {day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: "America/Cuiaba"}).replace(",", " às");
   $("#fr-lista").innerHTML = linhas.map(([id, nome, fonte, lim]) => {
-    const h = (Date.now() - new Date(mod[id])) / 36e5, atr = h > lim; if (atr) atrasados++;
-    return `<li><span>${esc(nome)}<small>${esc(fonte)} · coletado em ${fm(mod[id])}</small></span><span class="${atr ? "at" : "ok"}">${atr ? "atrasado" : "em dia"}</span></li>`;
+    const h = mod[id] ? (Date.now() - new Date(mod[id])) / 36e5 : Infinity, atr = h > lim; if (atr) atrasados++;
+    return `<li><span>${esc(nome)}<small>${esc(fonte)} · ${mod[id] ? `coletado em ${fm(mod[id])}` : "ainda sem coleta registrada (mostra os dados da última coleta que deu certo)"}</small></span><span class="${atr ? "at" : "ok"}">${atr ? "atrasado" : "em dia"}</span></li>`;
   }).join("");
   $("#fr-res").textContent = atrasados ? `${atrasados} atrasado${atrasados > 1 ? "s" : ""}` : "tudo em dia";
   box.hidden = false;

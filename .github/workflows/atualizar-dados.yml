@@ -1,7 +1,8 @@
 # Saúde Já: atualização automática dos dados e publicação do site no GitHub Pages.
 #  - Rápidas (dengue, gripe e covid): até 3 vezes por dia; só publica se algo mudou.
-#  - Lentas (unidades, água, remédios, sangue, gastos, vacinas): segunda-feira; se a segunda
-#    falhar ou o GitHub pular, a próxima execução do dia seguinte faz (reserva de 8 dias).
+#  - Lentas (unidades, água, remédios, sangue, gastos, vacinas): uma vez por semana, a partir da
+#    segunda-feira. Cada módulo que falhar (o governo às vezes recusa o servidor do GitHub) tenta de
+#    novo nos horários seguintes, até dar certo.
 #  - O GitHub atrasa tarefas agendadas em horas e às vezes pula uma; por isso são vários horários.
 #  - scripts/carimbo.py guarda em public/data/coleta.json quando cada módulo atualizou (o app mostra).
 # Custo: zero (GitHub Actions e Pages são gratuitos para repositórios públicos).
@@ -47,49 +48,49 @@ jobs:
       # as outras continuam e o que deu certo é salvo. O resumo no fim mostra o que falhou.
       - name: Unidades de saúde, leitos e população (CNES, IBGE)
         id: cnes
-        if: steps.gate.outputs.lentas == 'true'
+        if: steps.gate.outputs.cnes == 'true'
         run: python scripts/coletar_cnes.py
         continue-on-error: true
         timeout-minutes: 60
       - name: Qualidade da água (SISAGUA)
         id: agua
-        if: steps.gate.outputs.lentas == 'true'
+        if: steps.gate.outputs.agua == 'true'
         run: python scripts/coletar_agua.py
         continue-on-error: true
         timeout-minutes: 60
       - name: Remédios (Farmácia Popular, estoque e preços)
         id: remedios
-        if: steps.gate.outputs.lentas == 'true'
+        if: steps.gate.outputs.remedios == 'true'
         run: python scripts/coletar_remedios.py
         continue-on-error: true
         timeout-minutes: 60
       - name: Doação de sangue (CNES)
         id: sangue
-        if: steps.gate.outputs.lentas == 'true'
+        if: steps.gate.outputs.sangue == 'true'
         run: python scripts/coletar_sangue.py
         continue-on-error: true
         timeout-minutes: 30
       - name: Dengue, chikungunya e zika (InfoDengue)
         id: dengue
-        if: steps.gate.outputs.rapidas == 'true'
+        if: steps.gate.outputs.dengue == 'true'
         run: python scripts/coletar_arboviroses.py --uf MT   # troque por --uf todas para o Brasil inteiro
         continue-on-error: true
         timeout-minutes: 60
       - name: Gripe, covid e VSR (SRAG, SIVEP-Gripe)
         id: srag
-        if: steps.gate.outputs.rapidas == 'true'
+        if: steps.gate.outputs.srag == 'true'
         run: python scripts/coletar_srag.py --uf MT          # troque por --uf todas para o Brasil inteiro
         continue-on-error: true
         timeout-minutes: 60
       - name: Gastos com saúde (SIOPS) e Previne Brasil
         id: transparencia
-        if: steps.gate.outputs.lentas == 'true'
+        if: steps.gate.outputs.transparencia == 'true'
         run: python scripts/coletar_transparencia.py --uf MT # troque por --uf todas para o Brasil inteiro
         continue-on-error: true
         timeout-minutes: 60
       - name: Vacinas aplicadas (SI-PNI, meses novos; 1,5 a 4 GB lidos sem gravar)
         id: vacinas
-        if: steps.gate.outputs.lentas == 'true'
+        if: steps.gate.outputs.vacinas == 'true'
         run: python scripts/coletar_vacinacao.py --sem-populacao
         continue-on-error: true
         timeout-minutes: 180

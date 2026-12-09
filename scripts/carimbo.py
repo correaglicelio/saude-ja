@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Controle de frescor das coletas (só biblioteca padrão).
 
-  python scripts/carimbo.py precisa   -> escreve rapidas=true/false e lentas=true/false no GITHUB_OUTPUT
+  python scripts/carimbo.py precisa   -> escreve <módulo>=true/false (precisa rodar agora?) no GITHUB_OUTPUT
   python scripts/carimbo.py ok cnes agua ...  -> grava a data/hora de agora para cada módulo
 
 Arquivo: public/data/coleta.json  {"modulos": {"dengue": "2026-12-09T20:05:56+00:00", ...}}
@@ -50,10 +50,14 @@ def main() -> int:
     d = ler()
     if sys.argv[1] == "precisa":
         manual = os.environ.get("EVENTO") != "schedule"      # botão "Run workflow": roda tudo
-        segunda = datetime.now(BRT).weekday() == 0
-        saida("rapidas", manual or idade_h(d, RAPIDAS) > 5)  # até 3 vezes por dia
-        # lentas: segunda-feira (se ainda não rodou hoje) ou, de reserva, se passou de 8 dias
-        saida("lentas", manual or (segunda and idade_h(d, LENTAS) > 20) or idade_h(d, LENTAS) > 8 * 24)
+        agora = datetime.now(timezone.utc)
+        hoje = agora.astimezone(BRT)
+        segunda = (hoje - timedelta(days=hoje.weekday())).replace(hour=0, minute=0, second=0, microsecond=0)
+        for i in RAPIDAS:   # a cada 5 horas, no máximo (até 3 vezes por dia)
+            saida(i, manual or idade_h(d, [i]) > 5)
+        for i in LENTAS:    # uma vez por semana, a partir da segunda; se falhar, tenta de novo nos horários seguintes
+            t = d["modulos"].get(i)
+            saida(i, manual or not t or datetime.fromisoformat(t) < segunda.astimezone(timezone.utc))
         return 0
     if sys.argv[1] == "ok":
         agora = datetime.now(timezone.utc).isoformat(timespec="seconds")
