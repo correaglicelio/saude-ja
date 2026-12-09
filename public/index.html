@@ -856,6 +856,16 @@ button{cursor:pointer}
 .ptile-anv{background:linear-gradient(145deg, #2B7CC9, #174F8C); box-shadow:0 6px 14px rgb(23 79 140 / .25)}
 .box .av-cab h3{margin:0; font-size:20px; font-weight:800; letter-spacing:-.01em}
 .av-cab p{margin:0; font-size:12.5px; color:var(--muted); padding:2px 10px; border-radius:99px; background:var(--accent-soft, var(--line))}
+.fresc{padding:0} .fresc summary{cursor:pointer; padding:14px 16px; font-weight:800; font-size:15px; list-style:none; display:flex; gap:8px; align-items:center; flex-wrap:wrap}
+.fresc summary::-webkit-details-marker{display:none} .fresc summary::before{content:"▸"; color:var(--muted)} .fresc[open] summary::before{content:"▾"}
+.fresc summary span{font-weight:600; font-size:13px; color:var(--muted)}
+.fresc .avf{margin:0; padding:0 16px 14px}
+.frl{list-style:none; margin:0; padding:0 16px 8px; display:grid}
+.frl li{display:grid; grid-template-columns:1fr auto; gap:2px 10px; padding:8px 0; border-top:1px solid var(--line); font-size:14px; align-items:center}
+.frl small{display:block; color:var(--muted); font-size:12.5px}
+.frl .ok,.frl .at{font-size:12px; font-weight:700; padding:2px 8px; border-radius:99px; white-space:nowrap}
+.frl .ok{background:color-mix(in srgb,var(--ok,#16a34a) 16%,transparent); color:var(--ok,#16a34a)}
+.frl .at{background:color-mix(in srgb,var(--warn,#d97706) 20%,transparent); color:var(--warn,#b45309)}
 .avl{list-style:none; margin:0; padding:0; display:grid; gap:2px}
 .avl li{display:grid; grid-template-columns:auto 1fr; gap:2px 10px; padding:8px 0; border-top:1px solid var(--line); align-items:baseline}
 .avl li:first-child{border-top:0}
@@ -1449,7 +1459,7 @@ body.ficha-aberta{overflow:hidden}
       <button type="button" data-view="transparencia" aria-pressed="false" data-tema="transp"><svg class="dico" aria-hidden="true"><use href="#d-transp"/></svg><span>Transparência</span></button>
       <button type="button" data-view="painel" aria-pressed="false"><svg class="dico" aria-hidden="true"><use href="#d-painel"/></svg><span>Painel</span></button>
     </nav>
-    <p class="rodape">Dados abertos do Ministério da Saúde e outras fontes oficiais.<br>Criado por <b>Glicélio Corrêa</b><br><a href="mailto:glicelio.santos@edu.mt.gov.br">glicelio.santos@edu.mt.gov.br</a><br>© 2026 · Licença MIT<br><small>versão v30</small></p>
+    <p class="rodape">Dados abertos do Ministério da Saúde e outras fontes oficiais.<br>Criado por <b>Glicélio Corrêa</b><br><a href="mailto:glicelio.santos@edu.mt.gov.br">glicelio.santos@edu.mt.gov.br</a><br>© 2026 · Licença MIT<br><small>versão v31</small></p>
   </header>
 
   <section class="where" aria-label="Escolher local">
@@ -1501,6 +1511,11 @@ body.ficha-aberta{overflow:hidden}
           <ul class="avl" id="av-lista"></ul>
           <p class="avf">Fontes: <a href="https://agenciabrasil.ebc.com.br/saude" target="_blank" rel="noopener">Agência Brasil</a>, <a href="https://agencia.fiocruz.br" target="_blank" rel="noopener">Fiocruz</a> e <a href="https://www.gov.br/anvisa/pt-br/assuntos/noticias-anvisa" target="_blank" rel="noopener">Anvisa</a>. Mostramos só título, data e link; o texto completo está no site de cada fonte. As notícias da Anvisa dependem do portal gov.br e podem aparecer com atraso.</p>
         </div>
+        <details class="box fresc" id="box-fresc" hidden>
+          <summary>Situação dos dados <span id="fr-res"></span></summary>
+          <ul class="frl" id="fr-lista"></ul>
+          <p class="avf">Cada módulo é atualizado sozinho, no ritmo da sua fonte. Se algum passar do prazo, aparece o aviso “atrasado” e os dados mostrados são os da última coleta que deu certo.</p>
+        </details>
         <h2 class="rs-sec">Unidades de saúde em detalhe</h2>
         <div class="kpis" id="kpis"></div>
         <div class="grid2">
@@ -1520,7 +1535,7 @@ body.ficha-aberta{overflow:hidden}
         </div>
         <div class="box" id="box-mun"><h3 id="t-mun">Municípios com mais unidades</h3><div class="tablewrap"><table id="tb-mun"></table></div></div>
         <p class="src" id="src"></p>
-        <p class="autoria">Criado por <b>Glicélio Corrêa</b> · <a href="mailto:glicelio.santos@edu.mt.gov.br">glicelio.santos@edu.mt.gov.br</a><br>© 2026 Glicélio Corrêa · versão v30 · Código sob licença MIT</p>
+        <p class="autoria">Criado por <b>Glicélio Corrêa</b> · <a href="mailto:glicelio.santos@edu.mt.gov.br">glicelio.santos@edu.mt.gov.br</a><br>© 2026 Glicélio Corrêa · versão v31 · Código sob licença MIT</p>
       </div>
     </div>
 
@@ -1960,6 +1975,26 @@ function avIcone(t){
   const [, id, cor, nome] = AV_ASSUNTOS.find(a => a[0].test(s)) || [0, "jornal", "#5B6B75", "Notícia"];
   return `<span class="av-ic" style="--ic:${cor}" title="${nome}"><svg class="dico" role="img" aria-label="${nome}"><use href="#d-${id}"/></svg></span>`;
 }
+// quando cada módulo foi atualizado pela última vez (public/data/coleta.json) e se está dentro do prazo
+const FRESCOR = [["srag", "Gripe, covid e VSR", "Ministério da Saúde", 72], ["dengue", "Dengue, chikungunya e zika", "InfoDengue", 72],
+  ["cnes", "Unidades de saúde e leitos", "CNES", 216], ["agua", "Qualidade da água", "SISAGUA", 216], ["remedios", "Remédios", "Farmácia Popular", 216],
+  ["sangue", "Doação de sangue", "CNES", 216], ["transparencia", "Gastos com saúde", "SIOPS", 216], ["vacinas", "Vacinação", "SI-PNI", 216]];
+async function renderFrescor(){
+  const box = $("#box-fresc"); if (!box) return;
+  const c = await getJSON("data/coleta.json").catch(() => null);
+  if (!c || !c.modulos) { box.hidden = true; return; }
+  if (ANVISA === undefined) ANVISA = await getJSON("data/anvisa/avisos.json").catch(() => null);
+  const mod = {...c.modulos}; if (ANVISA?.coletado_em) mod.noticias = ANVISA.coletado_em;
+  const linhas = [...FRESCOR, ["noticias", "Notícias da saúde", "Agência Brasil e Fiocruz", 36]].filter(f => mod[f[0]]);
+  let atrasados = 0;
+  const fm = t => new Date(t).toLocaleString("pt-BR", {day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: "America/Cuiaba"}).replace(",", " às");
+  $("#fr-lista").innerHTML = linhas.map(([id, nome, fonte, lim]) => {
+    const h = (Date.now() - new Date(mod[id])) / 36e5, atr = h > lim; if (atr) atrasados++;
+    return `<li><span>${esc(nome)}<small>${esc(fonte)} · coletado em ${fm(mod[id])}</small></span><span class="${atr ? "at" : "ok"}">${atr ? "atrasado" : "em dia"}</span></li>`;
+  }).join("");
+  $("#fr-res").textContent = atrasados ? `${atrasados} atrasado${atrasados > 1 ? "s" : ""}` : "tudo em dia";
+  box.hidden = false;
+}
 async function renderAnvisa(){
   const box = $("#box-anvisa");
   if (ANVISA === undefined) ANVISA = await getJSON("data/anvisa/avisos.json").catch(() => null);
@@ -1972,7 +2007,7 @@ async function renderAnvisa(){
   box.hidden = false;
 }
 function renderPainel(){
-  renderAnvisa();
+  renderAnvisa(); renderFrescor();
   renderResumo();
   const rows = escopoPainel(), n = rows.length;
   const nomeLugar = S.mun ? `${nomeMun(S.mun)} (${UF[S.uf]})` : UF_NOME[UF[S.uf]];

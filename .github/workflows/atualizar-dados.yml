@@ -1,11 +1,18 @@
-# Saúde Já: atualiza TODOS os dados toda segunda-feira e publica o site no GitHub Pages.
+# Saúde Já: atualização automática dos dados e publicação do site no GitHub Pages.
+#  - Rápidas (dengue, gripe e covid): até 3 vezes por dia; só publica se algo mudou.
+#  - Lentas (unidades, água, remédios, sangue, gastos, vacinas): segunda-feira; se a segunda
+#    falhar ou o GitHub pular, a próxima execução do dia seguinte faz (reserva de 8 dias).
+#  - O GitHub atrasa tarefas agendadas em horas e às vezes pula uma; por isso são vários horários.
+#  - scripts/carimbo.py guarda em public/data/coleta.json quando cada módulo atualizou (o app mostra).
 # Custo: zero (GitHub Actions e Pages são gratuitos para repositórios públicos).
 # Para rodar na hora: aba Actions > "Atualizar dados e publicar" > Run workflow.
 name: Atualizar dados e publicar
 
 on:
   schedule:
-    - cron: "17 9 * * 1"   # segunda-feira, 06:17 em Brasília (o arquivo novo de SRAG sai na madrugada de segunda)
+    - cron: "23 9 * * *"    # 05:23 em Mato Grosso
+    - cron: "37 14 * * *"   # 10:37 (reserva: se o de cima atrasou, este é ignorado pelo controle de 5 h)
+    - cron: "11 20 * * *"   # 16:11 (reserva)
   workflow_dispatch:        # botão "Run workflow"
   push:
     branches: [main]        # quando você envia mudanças pelo GitHub Desktop, só republica o site
@@ -23,54 +30,83 @@ jobs:
       group: coleta
       cancel-in-progress: false
     timeout-minutes: 340
+    outputs:
+      mudou: ${{ steps.salvar.outputs.mudou }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Decidir o que precisa atualizar agora
+        id: gate
+        env:
+          EVENTO: ${{ github.event_name }}
+        run: python scripts/carimbo.py precisa
 
       # Cada coleta é independente: se uma falhar (site do governo fora do ar, por exemplo),
       # as outras continuam e o que deu certo é salvo. O resumo no fim mostra o que falhou.
       - name: Unidades de saúde, leitos e população (CNES, IBGE)
         id: cnes
+        if: steps.gate.outputs.lentas == 'true'
         run: python scripts/coletar_cnes.py
         continue-on-error: true
         timeout-minutes: 60
       - name: Qualidade da água (SISAGUA)
         id: agua
+        if: steps.gate.outputs.lentas == 'true'
         run: python scripts/coletar_agua.py
         continue-on-error: true
         timeout-minutes: 60
       - name: Remédios (Farmácia Popular, estoque e preços)
         id: remedios
+        if: steps.gate.outputs.lentas == 'true'
         run: python scripts/coletar_remedios.py
         continue-on-error: true
         timeout-minutes: 60
       - name: Doação de sangue (CNES)
         id: sangue
+        if: steps.gate.outputs.lentas == 'true'
         run: python scripts/coletar_sangue.py
         continue-on-error: true
         timeout-minutes: 30
       - name: Dengue, chikungunya e zika (InfoDengue)
         id: dengue
+        if: steps.gate.outputs.rapidas == 'true'
         run: python scripts/coletar_arboviroses.py --uf MT   # troque por --uf todas para o Brasil inteiro
         continue-on-error: true
         timeout-minutes: 60
       - name: Gripe, covid e VSR (SRAG, SIVEP-Gripe)
         id: srag
+        if: steps.gate.outputs.rapidas == 'true'
         run: python scripts/coletar_srag.py --uf MT          # troque por --uf todas para o Brasil inteiro
         continue-on-error: true
         timeout-minutes: 60
       - name: Gastos com saúde (SIOPS) e Previne Brasil
         id: transparencia
+        if: steps.gate.outputs.lentas == 'true'
         run: python scripts/coletar_transparencia.py --uf MT # troque por --uf todas para o Brasil inteiro
         continue-on-error: true
         timeout-minutes: 60
       - name: Vacinas aplicadas (SI-PNI, meses novos; 1,5 a 4 GB lidos sem gravar)
         id: vacinas
+        if: steps.gate.outputs.lentas == 'true'
         run: python scripts/coletar_vacinacao.py --sem-populacao
         continue-on-error: true
         timeout-minutes: 180
+
+      - name: Carimbar o que deu certo
+        if: always()
+        run: |
+          ok() { python scripts/carimbo.py ok "$@"; }
+          [ "${{ steps.cnes.outcome }}" = success ] && ok cnes
+          [ "${{ steps.agua.outcome }}" = success ] && ok agua
+          [ "${{ steps.remedios.outcome }}" = success ] && ok remedios
+          [ "${{ steps.sangue.outcome }}" = success ] && ok sangue
+          [ "${{ steps.transparencia.outcome }}" = success ] && ok transparencia
+          [ "${{ steps.vacinas.outcome }}" = success ] && ok vacinas
+          [ "${{ steps.dengue.outcome }}" = success ] && ok dengue
+          [ "${{ steps.srag.outcome }}" = success ] && ok srag
+          true
 
       - name: Resumo da coleta
         if: always()
@@ -88,22 +124,25 @@ jobs:
             echo "| Transparência | ${{ steps.transparencia.outcome }} |"
             echo "| Vacinas | ${{ steps.vacinas.outcome }} |"
             echo ""
-            echo "success = atualizado · failure = falhou (ficam os dados da semana anterior)"
+            echo "success = atualizado · failure = falhou (ficam os dados anteriores) · skipped = não era hora"
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Salvar dados no repositório
+        id: salvar
         run: |
           git config user.name "saude-ja-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add public/data dados
-          if git diff --cached --quiet; then echo "Nada mudou."; exit 0; fi
+          # republica o site sempre que algo foi gravado (inclusive o carimbo de data que o app mostra)
+          if git diff --cached --quiet; then echo "mudou=false" >> "$GITHUB_OUTPUT"; echo "Nada mudou."; exit 0; fi
+          echo "mudou=true" >> "$GITHUB_OUTPUT"
           git commit -m "Dados atualizados em $(date -u +%d/%m/%Y)"
           git pull --rebase --strategy-option=theirs origin main || true
           git push
 
   publicar:
     needs: [coletar]
-    if: always() && (needs.coletar.result == 'success' || needs.coletar.result == 'skipped')
+    if: always() && (needs.coletar.result == 'skipped' || (needs.coletar.result == 'success' && needs.coletar.outputs.mudou == 'true'))
     runs-on: ubuntu-latest
     concurrency:
       group: pages
