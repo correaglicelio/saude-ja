@@ -15,6 +15,11 @@ on:
     - cron: "37 14 * * *"   # 10:37 (reserva: se o de cima atrasou, este é ignorado pelo controle de 5 h)
     - cron: "11 20 * * *"   # 16:11 (reserva)
   workflow_dispatch:        # botão "Run workflow"
+    inputs:
+      forcar:
+        description: "Forçar: atualizar todos os módulos agora (desmarcado = só os que estão devendo)"
+        type: boolean
+        default: false
   push:
     branches: [main]        # quando você envia mudanças pelo GitHub Desktop, só republica o site
 
@@ -41,7 +46,7 @@ jobs:
       - name: Decidir o que precisa atualizar agora
         id: gate
         env:
-          EVENTO: ${{ github.event_name }}
+          FORCAR: ${{ github.event_name == 'workflow_dispatch' && inputs.forcar }}
         run: python scripts/carimbo.py precisa
 
       # Cada coleta é independente: se uma falhar (site do governo fora do ar, por exemplo),
