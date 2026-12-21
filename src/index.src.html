@@ -649,15 +649,40 @@ body.ficha-aberta{overflow:hidden}
 .views button[data-tema="transp"]{--c1:#B7791F; --c2:#F1D9A6}
 .ptile-transp{--cifra:#8A5A12; background:linear-gradient(145deg, #C98A2B, #8A5A12); box-shadow:0 6px 14px rgb(138 90 18 / .25)}
 #t-body{display:flex; flex-direction:column; gap:14px}
-.tr-hero{display:grid; grid-template-columns:auto minmax(0,1fr); gap:20px; align-items:center; background:var(--surface); border:1px solid var(--line); border-radius:var(--r); padding:18px 20px; box-shadow:inset 5px 0 0 var(--st)}
-.tr-hero-n{display:grid; gap:2px; padding-right:20px; border-right:1px solid var(--line)}
-.tr-hero-n b{font-size:46px; font-weight:800; letter-spacing:-.03em; line-height:1; color:var(--st); font-variant-numeric:tabular-nums}
-.tr-hero-k{font-size:13px; font-weight:600; color:var(--muted)}
-.tr-hero-n > span:last-child{font-size:13.5px; color:var(--muted)}
-.tr-hero-t{display:grid; gap:8px; font-size:14.5px}
-.tr-hero-t p{margin:0}
-.tr-atual small{color:var(--muted); font-size:12.5px}
-.tr-atual .rs-pill{padding:1px 8px; font-size:12.5px; vertical-align:1px}
+.tr-hero{display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); gap:22px; background:var(--surface); border:1px solid var(--line); border-radius:var(--r); padding:18px 20px; box-shadow:inset 5px 0 0 var(--st)}
+.tr-hero-a{display:grid; gap:4px; align-content:start; padding-right:22px; border-right:1px solid var(--line)}
+.tr-hero-k{font-size:12px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--muted)}
+.tr-hero-num{display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin:2px 0 6px}
+.tr-hero-num .tr-hero-sub{line-height:1.3}
+.tr-hero-num b{font-size:46px; font-weight:800; letter-spacing:-.03em; line-height:1.05; color:var(--st); font-variant-numeric:tabular-nums}
+.tr-hero-sub{font-size:13.5px; color:var(--muted)}
+.tr-hero-b{display:grid; gap:12px; align-content:start}
+.tr-hero-vals{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+.tr-hero-vals div{background:var(--bg); border-radius:10px; padding:10px 12px; display:grid; gap:2px}
+.tr-hero-vals span{font-size:12.5px; color:var(--muted); font-weight:600}
+.tr-hero-vals b{font-size:21px; font-weight:800; letter-spacing:-.01em; font-variant-numeric:tabular-nums; line-height:1.15}
+.tr-hero-vals small{font-size:12.5px; color:var(--muted); margin-top:-2px}
+.tr-hero-ano{border:1px solid var(--line); border-radius:10px; padding:10px 12px; display:grid; gap:6px}
+.tr-hero-ano-top{display:flex; align-items:center; gap:8px; flex-wrap:wrap}
+.tr-hero-ano-top > span:first-child{font-size:12.5px; font-weight:700; color:var(--muted); margin-right:auto}
+.tr-hero-ano-top b{font-size:18px; font-weight:800; font-variant-numeric:tabular-nums}
+.tr-hero-ano-top b.st-ok{color:var(--ok)} .tr-hero-ano-top b.st-bad{color:var(--bad)}
+.tr-hero-ano-top .rs-pill{padding:1px 8px; font-size:12px}
+.tr-hero-ano small{font-size:12.5px; color:var(--muted)}
+.tr-hero-nota{margin:0; font-size:12.5px; color:var(--muted)}
+/* régua: quanto do mínimo de 15% foi cumprido */
+.tr-regua{margin-top:10px; --cor:var(--st)}
+.tr-regua.st-ok{--cor:var(--ok)} .tr-regua.st-warn{--cor:var(--warn)} .tr-regua.st-bad{--cor:var(--bad)} .tr-regua.st-none{--cor:var(--none)}
+.tr-regua-trilho{position:relative; height:14px; border-radius:7px; background:var(--sunk)}
+.tr-regua-trilho i{position:absolute; left:0; top:0; bottom:0; border-radius:7px; background:var(--cor)}
+.tr-regua-min{position:absolute; top:-4px; bottom:-4px; width:0; border-left:2px dashed var(--ink); opacity:.55}
+.tr-regua-mais{position:absolute; right:3px; top:-2px; color:#fff; font-size:13px}
+.tr-regua-esc{position:relative; height:16px; margin-top:4px; font-size:11.5px; color:var(--muted); display:flex; justify-content:space-between}
+.tr-regua-15{position:absolute; transform:translateX(-50%); font-weight:700; color:var(--ink); opacity:.75; white-space:nowrap}
+.tr-regua.mini{margin-top:0}
+.tr-regua.mini .tr-regua-trilho{height:8px}
+.tr-regua.mini .tr-regua-esc{display:none}
+
 .tr-selo{display:inline-flex; align-items:center; gap:7px; align-self:flex-start; justify-self:start; border-radius:999px; padding:5px 14px 5px 10px; font-weight:800; font-size:14.5px}
 .tr-selo svg{width:18px; height:18px}
 .tr-selo.ok{background:var(--ok-soft); color:var(--ok)} .tr-selo.bad{background:var(--bad); color:#fff} .tr-selo.warn{background:var(--warn-soft); color:var(--warn)} .tr-selo.none{background:var(--none-soft); color:var(--none)}
@@ -687,7 +712,16 @@ body.ficha-aberta{overflow:hidden}
 .tr-tab thead th{position:sticky; top:0; background:var(--surface); z-index:1}
 .tr-hist{display:flex; gap:12px; align-items:flex-start; background:var(--sel); border-radius:10px; padding:12px 14px; font-size:14px; margin-bottom:12px}
 .tr-hist svg{width:22px; height:22px; flex:none; color:var(--accent); margin-top:1px}
-@media (max-width: 640px){ .tr-hero{grid-template-columns:1fr; gap:12px} .tr-hero-n{border-right:0; padding-right:0; border-bottom:1px solid var(--line); padding-bottom:12px} .tr-hero-n b{font-size:40px} }
+@media (max-width: 760px){ .tr-hero{grid-template-columns:1fr; gap:16px; padding:16px} .tr-hero-a{border-right:0; padding-right:0; border-bottom:1px solid var(--line); padding-bottom:14px} }
+@media (max-width: 640px){
+  .tr-hero-num b{font-size:42px}
+  /* indicadores em lista: rótulo e valor na mesma linha, detalhe embaixo */
+  .tr-kpis{grid-template-columns:1fr; gap:8px}
+  .tr-kpis .kpi{display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; column-gap:12px; padding:12px 14px}
+  .tr-kpis .kpi .k{grid-column:1}
+  .tr-kpis .kpi .v{grid-column:2; grid-row:1 / span 2; margin:0; font-size:24px !important; text-align:right}
+  .tr-kpis .kpi .s{grid-column:1; font-size:12.5px}
+}
 /* ---------- painel: resumo ---------- */
 .rs-grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 270px), 1fr)); gap:12px}
 .rs-card{background:var(--surface); border:1px solid var(--line); border-radius:var(--r); padding:16px; display:flex; flex-direction:column; gap:10px; min-width:0; cursor:pointer; transition:border-color .15s, box-shadow .15s}
@@ -2850,6 +2884,45 @@ function atualDe(v){
   const ks = Object.keys(v).filter(k => k.startsWith(ano + "-")).sort((x, y) => ORDEM_BIM.indexOf(x.split("-")[1]) - ORDEM_BIM.indexOf(y.split("-")[1]));
   return ks.at(-1) || null;
 }
+/* card de destaque dos gastos: número + selo, régua até o mínimo de 15%, valores em blocos e o ano fechado */
+function trRegua(p, max, cls){
+  const larg = Math.max(1.5, Math.min(100, p / max * 100)), m15 = 15 / max * 100;
+  return `<div class="tr-regua ${cls}" role="img" aria-label="${fmtP2(p)} aplicado; mínimo legal 15%">
+    <div class="tr-regua-trilho"><i style="width:${larg}%"></i><span class="tr-regua-min" style="left:${m15}%"></span>${p > max ? '<span class="tr-regua-mais">▸</span>' : ""}</div>
+    <div class="tr-regua-esc"><span>0%</span><span class="tr-regua-15" style="left:${m15}%">mín. 15%</span><span>${max}%</span></div></div>`;
+}
+// "R$ 47,7" grande e "milhões" pequeno embaixo, para não quebrar linha no celular
+function miPartes(v){
+  if (v == null) return "<b>—</b>";
+  const bi = v >= 1e9, n = bi ? v / 1e9 : v / 1e6;
+  return `<b>R$ ${n.toLocaleString("pt-BR", {maximumFractionDigits: bi ? 2 : n >= 100 ? 0 : 1})}</b><small>${bi ? "bilhões" : "milhões"}</small>`;
+}
+function heroGastos({per, p, apl, rec, parcial, f, kF, nm}){
+  const st = p >= 15 ? "ok" : parcial ? "warn" : "bad";
+  const max = Math.min(60, Math.max(40, Math.ceil(Math.max(p, f && parcial ? f[0] : 0) / 10) * 10));
+  const ano = f && parcial ? `
+    <div class="tr-hero-ano">
+      <div class="tr-hero-ano-top"><span>${kF} · ano fechado</span><b class="st-${clsAsps(f[0])}">${fmtP2(f[0])}</b>${f[0] >= 15 ? `<span class="rs-pill ok">cumpriu os 15%</span>` : `<span class="rs-pill bad">abaixo do mínimo</span>`}</div>
+      ${trRegua(f[0], max, "mini st-" + clsAsps(f[0]))}
+      <small>Aplicou ${fmtMi(f[2])} de ${fmtMi(f[3])} de receita.</small>
+    </div>` : "";
+  return `<div class="tr-hero st-${st}">
+    <div class="tr-hero-a">
+      <span class="tr-hero-k">Aplicado em saúde · ${per}</span>
+      <div class="tr-hero-num"><b>${fmtP2(p)}</b><span class="tr-hero-sub">da receita própria<br>(impostos e transferências)</span></div>
+      <div>${seloAsps(p, parcial)}</div>
+      ${trRegua(p, max, "st-" + st)}
+    </div>
+    <div class="tr-hero-b">
+      <div class="tr-hero-vals">
+        <div><span>Aplicou em saúde</span>${miPartes(apl)}</div>
+        <div><span>Receita própria</span>${miPartes(rec)}</div>
+      </div>
+      ${ano}
+      <p class="tr-hero-nota">${rotuloTip("A lei exige no mínimo 15%", "tr_lc141")} para os municípios${parcial ? ", conferido no ano fechado: no meio do ano o percentual costuma oscilar" : ""}.</p>
+    </div>
+  </div>`;
+}
 function avisoAtraso(nm, kM, kA){
   const ano = kA.split("-")[0];
   return `<div class="tr-atraso"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 9v4m0 4h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg><div>
@@ -2918,24 +2991,8 @@ async function renderTransp(){
     if (atrasado) html += avisoAtraso(nm, kM, kA);
     if (!f && !a){ html = `<div class="box" style="color:var(--muted)">${esc(nm)} ainda não tem dados declarados no SIOPS para ${kF}.</div>`; }
     else {
-      const lei = `${rotuloTip("A lei exige no mínimo 15%", "tr_lc141")} para os municípios`;
-      if (a){
-        const p = a[0], st = p >= 15 ? "ok" : "warn", per = rotPeriodo(kM);
-        html += `<div class="tr-hero st-${st}">
-        <div class="tr-hero-n"><span class="tr-hero-k">Aplicado em saúde em ${per}</span><b>${fmtP2(p)}</b><span>da receita própria</span></div>
-        <div class="tr-hero-t">${seloAsps(p, true)}
-          <p>Em ${per}, ${esc(nm)} aplicou <b>${fmtMi(a[2])}</b> de recursos próprios em ações e serviços públicos de saúde, ${fmtP2(p)} da receita de impostos e transferências do período (${fmtMi(a[3])}). ${lei}, conferido no ano fechado.</p>
-          ${f ? `<p class="tr-atual"><b>${kF} (ano fechado):</b> ${fmtP2(f[0])} ${f[0] >= 15 ? `<span class="rs-pill ok">cumpriu os 15%</span>` : `<span class="rs-pill bad">abaixo do mínimo</span>`} · aplicou ${fmtMi(f[2])} de ${fmtMi(f[3])}<br><small>No meio do ano o percentual costuma oscilar; o resultado que vale é o do ano fechado.</small></p>` : ""}
-        </div></div>`;
-      } else {
-        const p = f[0];
-        html += `<div class="tr-hero st-${clsAsps(p)}">
-        <div class="tr-hero-n"><span class="tr-hero-k">Aplicado em saúde em ${kF}</span><b>${fmtP2(p)}</b><span>da receita própria</span></div>
-        <div class="tr-hero-t">${seloAsps(p)}
-          <p>Em ${kF}, ${esc(nm)} aplicou <b>${fmtMi(f[2])}</b> de recursos próprios em ações e serviços públicos de saúde, ${fmtP2(p)} da receita de impostos e transferências (${fmtMi(f[3])}). ${lei}.</p>
-
-        </div></div>`;
-      }
+      html += a ? heroGastos({per: rotPeriodo(kM), p: a[0], apl: a[2], rec: a[3], parcial: true, f, kF, nm})
+                : heroGastos({per: `${kF} (ano fechado)`, p: f[0], apl: f[2], rec: f[3], parcial: false, f: null, kF, nm});
       // indicadores do ano em curso (quando já enviado), com o ano fechado para comparar
       // com atraso, não comparamos com o estado (os outros municípios já estão em outro bimestre)
       const b = a || f, perB = a ? rotPeriodo(kM) : kF, estB = a ? (atrasado ? null : estA) : est;
@@ -2943,7 +3000,7 @@ async function renderTransp(){
       const rankB = rankOk ? trRank(d, kA) : rank, rankHabB = rankOk ? trRank(d, kA, 1) : rankHab;
       const posB = rankB.findIndex(x => x.m === String(S.mun)) + 1, posHB = rankHabB.findIndex(x => x.m === String(S.mun)) + 1;
       const ant = (i, fn) => a && f && f[i] != null ? ` · ${kF}: ${fn(f[i])}` : "";
-      html += `<div class="kpis">
+      html += `<div class="kpis tr-kpis">
         <div class="kpi"><div class="k">${rotuloTip("Gasto com saúde por habitante", "tr_hab")}</div><div class="v">${fmtR0(b?.[1])}</div><div class="s">${perB}${estB ? ` · ${UF[uf]}: ${fmtR0(estB.rhab)}` : ""}${ant(1, fmtR0)}${a ? " (ano inteiro)" : ""}</div></div>
         <div class="kpi"><div class="k">Posição no estado</div><div class="v">${posB ? posB + "º" : "—"}</div><div class="s">de ${rankB.length}${rankOk ? " que já enviaram" : ""} em % aplicado (${perR}) · ${posHB ? posHB + "º" : "—"} em R$ por habitante${rankOk && pos ? ` · ${kF}: ${pos}º` : ""}</div></div>
         <div class="kpi"><div class="k">${rotuloTip("Gasto com pessoal", "tr_pessoal")}</div><div class="v">${b?.[4] == null ? "—" : fmtPct(b[4])}</div><div class="s">da despesa total com saúde, ${perB}${ant(4, fmtPct)}</div></div>
