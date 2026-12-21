@@ -670,6 +670,19 @@ body.ficha-aberta{overflow:hidden}
 .tr-hero-ano-top .rs-pill{padding:1px 8px; font-size:12px}
 .tr-hero-ano small{font-size:12.5px; color:var(--muted)}
 .tr-hero-nota{margin:0; font-size:12.5px; color:var(--muted)}
+.tr-quadros{display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:12px; align-items:start}
+.tr-q h3{margin-bottom:8px}
+.tr-q h3 + .tr-q-sub{margin:-6px 0 8px; font-size:12.5px; color:var(--muted)}
+.tr-mini{width:100%; border-collapse:collapse; font-size:14px; font-variant-numeric:tabular-nums}
+.tr-mini th, .tr-mini td{padding:8px 6px; border-bottom:1px solid var(--line); text-align:right; vertical-align:middle; text-transform:none; letter-spacing:0}
+.tr-mini thead th{font-size:12px; font-weight:700; color:var(--muted); border-bottom:2px solid var(--line); padding-top:0}
+.tr-mini thead th small, .tr-mini th[scope=row] small{display:block; font-weight:500; font-size:11.5px; color:var(--muted)}
+.tr-mini th[scope=row]{text-align:left; font-weight:600; font-size:13.5px}
+.tr-mini td b{font-size:16px; font-weight:800}
+.tr-mini td small{color:var(--muted); font-size:12px}
+.tr-mini tbody tr:last-child th, .tr-mini tbody tr:last-child td{border-bottom:0}
+@media (max-width: 1100px){ .tr-quadros{grid-template-columns:1fr 1fr} .tr-quadros .tr-q:last-child{grid-column:1 / -1} }
+@media (max-width: 640px){ .tr-quadros{grid-template-columns:1fr} .tr-mini td b{font-size:17px} }
 /* régua: quanto do mínimo de 15% foi cumprido */
 .tr-regua{margin-top:10px; --cor:var(--st)}
 .tr-regua.st-ok{--cor:var(--ok)} .tr-regua.st-warn{--cor:var(--warn)} .tr-regua.st-bad{--cor:var(--bad)} .tr-regua.st-none{--cor:var(--none)}
@@ -3000,11 +3013,30 @@ async function renderTransp(){
       const rankB = rankOk ? trRank(d, kA) : rank, rankHabB = rankOk ? trRank(d, kA, 1) : rankHab;
       const posB = rankB.findIndex(x => x.m === String(S.mun)) + 1, posHB = rankHabB.findIndex(x => x.m === String(S.mun)) + 1;
       const ant = (i, fn) => a && f && f[i] != null ? ` · ${kF}: ${fn(f[i])}` : "";
-      html += `<div class="kpis tr-kpis">
-        <div class="kpi"><div class="k">${rotuloTip("Gasto com saúde por habitante", "tr_hab")}</div><div class="v">${fmtR0(b?.[1])}</div><div class="s">${perB}${estB ? ` · ${UF[uf]}: ${fmtR0(estB.rhab)}` : ""}${ant(1, fmtR0)}${a ? " (ano inteiro)" : ""}</div></div>
-        <div class="kpi"><div class="k">Posição no estado</div><div class="v">${posB ? posB + "º" : "—"}</div><div class="s">de ${rankB.length}${rankOk ? " que já enviaram" : ""} em % aplicado (${perR}) · ${posHB ? posHB + "º" : "—"} em R$ por habitante${rankOk && pos ? ` · ${kF}: ${pos}º` : ""}</div></div>
-        <div class="kpi"><div class="k">${rotuloTip("Gasto com pessoal", "tr_pessoal")}</div><div class="v">${b?.[4] == null ? "—" : fmtPct(b[4])}</div><div class="s">da despesa total com saúde, ${perB}${ant(4, fmtPct)}</div></div>
-        <div class="kpi"><div class="k">Medicamentos e investimentos</div><div class="v" style="font-size:24px">${b?.[5] == null ? "—" : fmtPct(b[5])} · ${b?.[6] == null ? "—" : fmtPct(b[6])}</div><div class="s">da despesa total com saúde, ${perB}${a && f && f[5] != null ? ` · ${kF}: ${fmtPct(f[5])} · ${fmtPct(f[6])}` : ""}</div></div>
+      // indicadores em tabelinhas por ano (ano em curso x ano fechado)
+      const curto = k => k && k.includes("-") ? `${k.split("-")[0]} <small>até ${descBim(k).replace(" bimestre", "º bim.").replace("ºº", "º")}</small>` : `${k} <small>ano inteiro</small>`;
+      const linhas = [];
+      if (a) linhas.push({k: kM, x: a, est: atrasado ? null : estA, rk: rankOk ? rankB : null, rkH: rankOk ? rankHabB : null});
+      if (f) linhas.push({k: kF, x: f, est, rk: rank, rkH: rankHab});
+      const posDe = (rk, idx = 0) => { if (!rk) return "—"; const r = idx ? rk : rk; const i = r.findIndex(y => y.m === String(S.mun)); return i >= 0 ? `<b>${i + 1}º</b> <small>de ${r.length}</small>` : "—"; };
+      const nomeCurto = nm.length > 18 ? "Município" : esc(nm);
+      html += `<div class="tr-quadros">
+        <div class="box tr-q"><h3>${rotuloTip("Gasto com saúde por habitante", "tr_hab")}</h3>
+          <table class="tr-mini"><thead><tr><th></th><th>${nomeCurto}</th><th>Média ${UF[uf]}</th></tr></thead><tbody>
+          ${linhas.map(l => `<tr><th scope="row">${curto(l.k)}</th><td><b>${fmtR0(l.x[1])}</b></td><td>${l.est ? fmtR0(l.est.rhab) : "—"}</td></tr>`).join("")}
+          </tbody></table>
+          <p class="tr-nota">Todas as fontes (município, estado e União)${a ? `. ${kM.split("-")[0]} ainda está incompleto: compare com a média de ${UF[uf]} do mesmo período` : ""}${atrasado && a ? "; sem média em " + kM.split("-")[0] + " porque os outros municípios já enviaram outro bimestre" : ""}.</p></div>
+        <div class="box tr-q"><h3>Posição no estado</h3>
+          <table class="tr-mini"><thead><tr><th></th><th>% aplicado</th><th>R$ por hab.</th></tr></thead><tbody>
+          ${linhas.map(l => `<tr><th scope="row">${curto(l.k)}</th><td>${posDe(l.rk)}</td><td>${posDe(l.rkH)}</td></tr>`).join("")}
+          </tbody></table>
+          <p class="tr-nota">1º = quem mais aplica. ${a && rankOk ? `Em ${kM.split("-")[0]}, entre os municípios que já enviaram o ${descBim(kA)}.` : ""}</p></div>
+        <div class="box tr-q"><h3>Para onde vai o dinheiro</h3><p class="tr-q-sub">% da despesa total com saúde</p>
+          <table class="tr-mini"><thead><tr><th></th>${linhas.map(l => `<th>${curto(l.k)}</th>`).join("")}</tr></thead><tbody>
+          <tr><th scope="row">${rotuloTip("Pessoal", "tr_pessoal")}</th>${linhas.map(l => `<td><b>${l.x[4] == null ? "—" : fmtPct(l.x[4])}</b></td>`).join("")}</tr>
+          <tr><th scope="row">Medicamentos</th>${linhas.map(l => `<td><b>${l.x[5] == null ? "—" : fmtPct(l.x[5])}</b></td>`).join("")}</tr>
+          <tr><th scope="row">Investimentos <small>obras e equipamentos</small></th>${linhas.map(l => `<td><b>${l.x[6] == null ? "—" : fmtPct(l.x[6])}</b></td>`).join("")}</tr>
+          </tbody></table></div>
       </div>`;
       const ptsP = anos.map(y => ({r: String(y), v: v[y]?.[0] ?? null})), ptsH = anos.map(y => ({r: String(y), v: v[y]?.[1] ?? null}));
       if (a){ ptsP.push({r: kM.split("-")[0], v: a[0]}); }
