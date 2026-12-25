@@ -1295,6 +1295,8 @@ body.ficha-aberta{overflow:hidden}
 @keyframes ptrgira{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion: reduce){ .ptr.girando svg{animation:none} }
 /* ---------- SRAG ---------- */
+.sr-atraso{display:flex; gap:12px; align-items:flex-start; background:var(--warn-soft); border:1px solid var(--warn); border-radius:var(--r); padding:12px 14px; font-size:14px}
+.sr-atraso svg{width:22px; height:22px; flex:none; color:var(--warn); margin-top:1px}
 :root{--sr-flu:#2a78d6; --sr-vsr:#eb6834; --sr-cov:#1baf7a; --sr-out:#eda100; --sr-nesp:#B8C2C6}
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){--sr-flu:#3987e5; --sr-vsr:#d95926; --sr-cov:#199e70; --sr-out:#c98500; --sr-nesp:#5B686D} }
 :root[data-theme="dark"]{--sr-flu:#3987e5; --sr-vsr:#d95926; --sr-cov:#199e70; --sr-out:#c98500; --sr-nesp:#5B686D}
@@ -3469,7 +3471,8 @@ async function renderSRAG(body, topo){
   const pop = S.mun ? (POP[S.mun] || 0) : popDe(muns), lugar = S.mun ? nomeMun(S.mun) : UF_NOME[UF[uf]];
   const varAno = ate[0] ? Math.round((tot[0] / ate[0] - 1) * 100) : null;
   const domina = [...SR_AG].filter(a => a.id !== "nesp").sort((a, b) => rec[b.i] - rec[a.i])[0];
-  let html = topo + `<div class="sr-intro">${rotuloTip("SRAG", "sr_srag")} é a forma grave das infecções respiratórias: quem precisou ser internado ou morreu com falta de ar, febre e tosse. Os números mostram o que está circulando e se está aumentando.</div>`;
+  const atr = sragAtraso();
+  let html = topo + (atr ? `<div class="sr-atraso"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><div><b>O Ministério da Saúde não publica o banco de SRAG desde ${atr.data}</b> (há ${atr.dias} dias). Ele costuma sair toda segunda-feira. O Saúde Já procura o arquivo novo todos os dias e atualiza assim que ele sair; até lá, os números vão até a ${rotSE(SRAG.meta.ultima_semana)}.</div></div>` : "") + `<div class="sr-intro">${rotuloTip("SRAG", "sr_srag")} é a forma grave das infecções respiratórias: quem precisou ser internado ou morreu com falta de ar, febre e tosse. Os números mostram o que está circulando e se está aumentando.</div>`;
   html += `<div class="ar-hero sr-hero st-${td?.c || "none"}">
     <div class="ar-hero-n"><span class="ar-hero-k">Tendência em ${esc(lugar)}</span><b class="sr-td">${td ? td.t : "—"}</b><p>${td && td.c !== "none" ? `${fmt(td.a)} casos nas 4 semanas mais recentes já completas, contra ${fmt(td.b)} nas 4 anteriores.` : "Poucos casos para medir a tendência."}</p></div>
     <div class="ar-hero-t">
@@ -3514,6 +3517,13 @@ async function exportarSRAGCSV(){
   const csv = "\uFEFF" + [cab.join(";"), ...linhas.map(l => l.map(q).join(";"))].join("\r\n");
   await salvar(`saude-ja-srag-${UF[S.uf].toLowerCase()}-${SRAG.meta.ultima_semana}.csv`, new Blob([csv], {type: "text/csv"}));
 }
+// dias desde o último arquivo publicado pelo Ministério (o banco de SRAG sai toda segunda-feira)
+function sragAtraso(){
+  const arq = SRAG.meta?.arquivos || {}, ano = SRAG.meta?.anos?.at(-1), txt = arq[ano];
+  const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(txt || ""); if (!m) return null;
+  const dias = Math.floor((Date.now() - new Date(+m[3], +m[2] - 1, +m[1])) / 864e5);
+  return dias > 9 ? {dias, data: txt} : null;
+}
 function resumoSRAG(d){
   if (!d) return rsSem(`Sem dados de SRAG de ${UF_NOME[UF[S.uf]]} por enquanto${SRAG.meta?.ufs?.length ? ` (disponível: ${SRAG.meta.ufs.map(u => UF[u]).join(", ")})` : ""}.`);
   const muns = S.mun ? [S.mun] : MUN.filter(m => m[2] === S.uf).map(m => m[0]);
@@ -3522,7 +3532,8 @@ function resumoSRAG(d){
   return `${td ? pill(td.c === "bad" ? "bad" : td.c === "ok" ? "ok" : td.c === "warn" ? "warn" : "none", td.c === "none" ? "Poucos casos" : "Casos " + td.t) : ""}
     <div class="rs-duo"><div class="rs-big">${fmt(tot[0])}<small>casos de SRAG em ${ser.ano}${S.mun ? "" : " no estado"}</small></div>
       <div class="rs-big rs-obitos">${fmt(tot[1])}<small>${tot[1] === 1 ? "óbito" : "óbitos"}${tot[0] ? ` · ${fmtPct(tot[1] / tot[0] * 100)} dos casos` : ""}</small></div></div>
-    ${rec[domina.i] ? `<p class="rs-txt">Mais comum nas últimas semanas: <b>${domina.nome}</b></p>` : ""}`;
+    ${rec[domina.i] ? `<p class="rs-txt">Mais comum nas últimas semanas: <b>${domina.nome}</b></p>` : ""}
+    ${sragAtraso() ? `<p class="rs-txt">${pill("warn", `Ministério sem atualizar desde ${sragAtraso().data.slice(0, 5)}`)}</p>` : ""}`;
 }
 function nivelSRAG(d){
   if (!d) return "";
