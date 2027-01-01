@@ -3413,6 +3413,12 @@ const SR_INCOMPLETAS = 3;   // últimas semanas ainda em digitação
 async function carregarSRAG(uf){
   if (!SRAG.meta) SRAG.meta = await getJSON("data/srag/meta.json");
   if (!SRAG.uf[uf]) SRAG.uf[uf] = await getJSON(`data/srag/${uf}.json`);
+  // proteção: se o coletor não informou a última semana (ex.: virada do ano), usa a maior semana que existe nos dados
+  if (!(SRAG.meta.ultima_semana > 0)){
+    let mx = 0; for (const s of Object.values(SRAG.uf[uf].m || {})) for (const k of Object.keys(s)) mx = Math.max(mx, +k);
+    if (!mx) throw new Error("SRAG sem semanas");
+    SRAG.meta.ultima_semana = mx; SRAG.meta.anos = [Math.floor(mx / 100) - 1, Math.floor(mx / 100)];
+  }
   return SRAG.uf[uf];
 }
 function semanasAno(a){ return Math.round((inicioSE((a + 1) * 100 + 1) - inicioSE(a * 100 + 1)) / 6048e5); }

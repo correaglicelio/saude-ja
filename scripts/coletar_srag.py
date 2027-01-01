@@ -173,7 +173,16 @@ def main() -> int:
     print("SRAG: gripe, covid e VSR (SIVEP-Gripe, OpenDataSUS)")
     escolha = ufs_escolhidas()
     print(f"   Estados: {'todos' if escolha is None else ', '.join(sorted(escolha))}")
+    # Ano de referência: o mais recente que já tem arquivo publicado. Na virada do ano o Ministério
+    # demora semanas para soltar o banco do ano novo; até lá seguimos mostrando o ano anterior completo.
     ano = date.today().year
+    achados: dict[int, tuple[str, date]] = {}
+    novo = arquivo_mais_recente(ano)
+    if novo:
+        achados[ano] = novo
+    else:
+        print(f"   {ano}: banco ainda não publicado; continuo mostrando {ano - 1}")
+        ano -= 1
     CACHE.mkdir(parents=True, exist_ok=True)
     dados: dict[str, dict[int, list[int]]] = defaultdict(dict)
     arquivos = {}
@@ -188,7 +197,7 @@ def main() -> int:
                         dados[m].update({int(k): v for k, v in s.items()})
                 arquivos[a] = c["arquivo"]
                 continue
-        achado = arquivo_mais_recente(a)
+        achado = achados.get(a) or arquivo_mais_recente(a)
         if not achado:
             print(f"   {a}: arquivo não encontrado")
             continue
