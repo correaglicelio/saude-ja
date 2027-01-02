@@ -1432,7 +1432,9 @@ body.ficha-aberta{overflow:hidden}
 .rs-tiles span small{font-weight:500; color:var(--muted); font-size:11.5px}
 .rs-tiles .rs-tx{font-size:12px; color:var(--muted); line-height:1.35; margin-top:2px} .rs-tiles .rs-tx b{font-size:12.5px; font-weight:700; color:var(--ink, inherit)}
 .rs-tiles .rs-pill{font-size:11.5px; padding:2px 8px; margin-top:3px; white-space:normal}
-.rs-sec{font-size:12px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; margin-top:2px}
+.rs-tiles b.ok{color:var(--ok)} .rs-tiles b.warn{color:var(--warn)} .rs-tiles b.none{color:var(--none)}
+.rs-lado{padding-left:10px; border-left:3px solid var(--line)}
+.rs-subt{font-size:12px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; margin-top:2px}
 .rs-lista{margin:0; padding:0; list-style:none; display:grid; gap:5px; font-size:14px}
 .rs-lista b{font-variant-numeric:tabular-nums}
 .rs-rank{margin:0; padding:0; list-style:none; display:grid; gap:4px; font-size:14px}
@@ -3391,8 +3393,9 @@ function resumoArbo(d){
     if (!r) return rsSem(`Sem casos de dengue registrados em ${ano - 1} e ${ano}.`);
     const nv = r.u?.nivel || 0, td = tendArbo(r.rt, nv);
     return `${nivelBadge(nv, true)}
-      <div class="rs-big">${fmt(r.est || 0)}<small>casos de dengue na última semana (${rotSE(ult, true)}) · ${td.t}</small></div>
-      <ul class="rs-lista"><li><b>${fmt(r.ano26)}</b> casos de dengue em ${ano}</li>${c && c.ano26 ? `<li><b>${fmt(c.ano26)}</b> de chikungunya em ${ano}${(c.u?.nivel || 0) >= 3 ? " " + nivelBadge(c.u.nivel) : ""}</li>` : ""}</ul>`;
+      <div class="rs-duo"><div class="rs-big">${fmt(r.ano26)}<small>casos de dengue em ${ano}</small></div>
+        <div class="rs-big rs-lado">${fmt(r.est || 0)}<small>na última semana (${rotSE(ult, true)}) · ${td.t}</small></div></div>
+      ${c && c.ano26 ? `<p class="rs-txt">Chikungunya em ${ano}: <b>${fmt(c.ano26)}</b> ${c.ano26 === 1 ? "caso" : "casos"}${(c.u?.nivel || 0) >= 3 ? " " + nivelBadge(c.u.nivel) : ""}</p>` : ""}`;
   }
   const lista = MUN.filter(m => m[2] === S.uf).map(m => ({m: m[0], r: arboResumo(d, m[0], "d")})).filter(x => x.r);
   const alto = lista.filter(x => (x.r.u?.nivel || 0) >= 3).sort((a, b) => b.r.u.nivel - a.r.u.nivel || b.r.incSem - a.r.incSem);
@@ -3834,12 +3837,15 @@ function resumoTransp(d){
     if (!f && !a) return `${atr}${rsSem(`Sem dados no SIOPS para ${kF}.`)}`;
     if (a) return `<div class="rs-big${a[0] < 15 ? " atencao" : ""}">${fmtP2(a[0])}<small>da receita própria aplicada em saúde em ${rotPeriodo(kM)}</small></div>
       ${atr || (a[0] >= 15 ? pill("ok", "Acima de 15% até agora") : pill("warn", "Abaixo de 15% até agora"))}
-      <ul class="rs-lista">${f ? `<li><b>${fmtP2(f[0])}</b> em ${kF} (ano fechado) ${f[0] >= 15 ? pill("ok", "cumpriu") : pill("bad", "abaixo do mínimo")}</li>` : ""}${f ? `<li><b>${fmtR0(f[1])}</b> por habitante em ${kF}</li>` : ""}</ul>
+      ${f ? `<div class="rs-tiles rs-t2">
+        <div><b>${fmtP2(f[0])}</b><span>Em ${kF}<br><small>ano fechado</small></span>${f[0] >= 15 ? pill("ok", "cumpriu") : pill("bad", "abaixo do mínimo")}</div>
+        <div><b>${fmtR0(f[1])}</b><span>Por habitante<br><small>em ${kF}</small></span></div></div>` : ""}
       <p class="rs-nota">O mínimo de 15% é conferido no ano fechado.</p>`;
     return `<div class="rs-big${f[0] < 15 ? " alerta" : ""}">${fmtP2(f[0])}<small>da receita própria aplicada em saúde em ${kF}</small></div>
       ${f[0] >= 15 ? pill("ok", "Cumpriu o mínimo de 15%") : pill("bad", "Abaixo do mínimo de 15%")}
       ${atr}
-      <ul class="rs-lista"><li><b>${fmtR0(f[1])}</b> por habitante (total)</li>${kA ? `<li>${kA.split("-")[0]}: nenhum bimestre enviado ao SIOPS</li>` : ""}</ul>`;
+      <div class="rs-tiles rs-t2"><div><b>${fmtR0(f[1])}</b><span>Por habitante<br><small>em ${kF}</small></span></div>
+        ${kA ? `<div><b class="warn">0</b><span>Bimestres de ${kA.split("-")[0]}<br><small>enviados ao SIOPS</small></span></div>` : ""}</div>`;
   }
   const est = trEstado(d, kF), baixo = trRank(d, kF).filter(x => x.v[0] < 15);
   const estA = kA ? trEstado(d, kA) : null;
@@ -3897,7 +3903,7 @@ function resumoUnidades(){
       <div><b>${fmt(urg)}</b><span>Urgência<br><small>UPA e pronto-socorro</small></span></div>
       <div><b>${fmt(h24)}</b><span>Abertas<br>24 horas</span></div>
     </div>
-    <div class="rs-sec">Leitos nos hospitais</div>
+    <div class="rs-subt">Leitos nos hospitais</div>
     <div class="rs-tiles rs-t2">
       <div><b>${fmt(t[1])}</b><span>Leitos SUS</span>${linha(tx, txE, "por mil hab.")}${sel(tx, txE)}</div>
       <div><b>${fmt(t[2])}</b><span>Leitos de UTI<br><small>SUS e particulares</small></span>${linha(txU, txUE, "por 10 mil hab.")}${sel(txU, txUE)}</div>
@@ -3909,11 +3915,22 @@ function resumoAgua(dados){
     const st = situacao(dados[S.mun]);
     const cls = {ok: "ok", warn: "warn", bad: "bad", none: "none"}[st.id];
     if (st.id === "none") return `${pill(cls, st.nome)}<p class="rs-txt">Poucas análises registradas nos últimos meses (${fmt(st.t.ec[0])}). Não dá para tirar conclusões.</p>`;
-    return `${pill(cls, st.nome)}<ul class="rs-lista"><li>E. coli em <b>${fmtPct(st.ec)}</b> das ${fmt(st.t.ec[0])} análises</li>${st.t.cl[0] ? `<li>Cloro abaixo do mínimo em <b>${fmtPct(st.cl)}</b> das medições</li>` : ""}${st.t.tu[0] ? `<li>Turbidez acima do limite em <b>${fmtPct(st.tu)}</b></li>` : ""}</ul>`;
+    return `${pill(cls, st.nome)}
+      <div class="rs-tiles rs-t3">
+        <div><b>${fmtPct(st.ec)}</b><span>E. coli<br><small>das análises</small></span></div>
+        ${st.t.cl[0] ? `<div><b>${fmtPct(st.cl)}</b><span>Cloro<br><small>abaixo do mínimo</small></span></div>` : ""}
+        ${st.t.tu[0] ? `<div><b>${fmtPct(st.tu)}</b><span>Turbidez<br><small>acima do limite</small></span></div>` : ""}
+      </div>
+      <p class="rs-nota">${fmt(st.t.ec[0])} análises nos últimos meses.</p>`;
   }
   const c = {ok: 0, warn: 0, bad: 0, none: 0};
   MUN.filter(m => m[2] === S.uf).forEach(m => c[situacao(dados[m[0]]).id]++);
-  return `<div class="rs-big">${fmt(c.bad)}<small>municípios em alerta</small></div><ul class="rs-lista"><li>${pill("ok", fmt(c.ok))} dentro do esperado</li><li>${pill("warn", fmt(c.warn))} em atenção</li><li>${pill("none", fmt(c.none))} com poucos dados</li></ul>`;
+  return `<div class="rs-big${c.bad ? " alerta" : ""}">${fmt(c.bad)}<small>municípios em alerta</small></div>
+    <div class="rs-tiles rs-t3">
+      <div><b class="ok">${fmt(c.ok)}</b><span>Dentro do<br>esperado</span></div>
+      <div><b class="warn">${fmt(c.warn)}</b><span>Em<br>atenção</span></div>
+      <div><b class="none">${fmt(c.none)}</b><span>Poucos<br>dados</span></div>
+    </div>`;
 }
 function resumoRemedios(r){
   if (!r || (!r.fp && !r.est)) return rsSem("Dados de remédios ainda não coletados.");
@@ -3924,9 +3941,11 @@ function resumoRemedios(r){
   const unid = est ? Object.values(est.e).filter(x => !S.mun || x[0] === S.mun) : [];
   const itens = new Set(); unid.forEach(x => (x[8] || []).forEach(([i]) => itens.add(i)));
   return `<div class="rs-big">${fmt(pessoas)}<small>pessoas na Farmácia Popular${mes ? ` (${mes})` : ""}</small></div>
-    <ul class="rs-lista">${pop ? `<li><b>${fmtTaxa(pessoas / pop * 1000, 1)}</b> por mil habitantes</li>` : ""}
-    <li>${unid.length ? `<b>${fmt(unid.length)}</b> ${unid.length === 1 ? "unidade informa" : "unidades informam"} estoque ao Ministério, com <b>${fmt(itens.size)}</b> itens` : `Nenhuma unidade ${S.mun ? "da cidade " : ""}informa estoque ao Ministério`}</li>
-    <li class="rs-nota">Estoque de ${dataPos()}</li></ul>`;
+    <div class="rs-tiles rs-t2">
+      ${pop ? `<div><b>${fmtTaxa(pessoas / pop * 1000, 1)}</b><span>Por mil<br><small>habitantes</small></span></div>` : ""}
+      <div><b>${fmt(unid.length)}</b><span>${unid.length === 1 ? "Unidade informa" : "Unidades informam"} estoque<br><small>${unid.length ? `${fmt(itens.size)} itens` : "ao Ministério"}</small></span></div>
+    </div>
+    <p class="rs-nota">Estoque informado ao Ministério em ${dataPos()}.</p>`;
 }
 function resumoVacinas(d){
   if (!d || !PNI.meta?.meses?.length) return rsSem("Dados de doses aplicadas ainda não coletados.");
@@ -3973,13 +3992,13 @@ async function renderResumo(){
   const montar = (agua, rem, vac, nA = "", nV = "", tr = rsCarregando, nT = "", ar = rsCarregando, nAr = "", sr = rsCarregando, nSr = "") => {
     el.innerHTML = [
       cardResumo("unid", "d-pin", "--c1:var(--accent)", "Unidades de saúde", resumoUnidades(), "lista-unidades"),
+      cardResumo("tr", "d-transp", "--c1:#B7791F;--c2:#F1D9A6", "Gastos com saúde", tr, "transparencia", nT),
       cardResumo("agua", "d-agua", "--c1:#1F6FE0;--c2:#A8C8F6", "Qualidade da água", agua, "agua", nA),
       cardResumo("rem", "d-remedio", "--c1:#7A3E8F;--c2:#DCC0E6", "Remédios", rem, "remedios"),
       cardResumo("vac", "d-vacina", "--c1:var(--verde)", "Vacinação", vac, "vacinas-gestor", nV),
       cardResumo("ar", "d-mosq", "--c1:#65751D;--c2:#D3DCA2", "Dengue", ar, "arbo", nAr),
       cardResumo("sr", "d-virus", "--c1:#2a78d6;--c2:#B7D3F6", "Gripe e covid (SRAG)", sr, "arbo-gripe", nSr),
       cardResumo("sg", "d-sangue", "--c1:#D7263D;--c2:#F3A9B3", "Doar sangue", resumoSangue(), "sangue"),
-      cardResumo("tr", "d-transp", "--c1:#B7791F;--c2:#F1D9A6", "Gastos com saúde", tr, "transparencia", nT),
     ].join("");
   };
   montar(rsCarregando, rsCarregando, rsCarregando);
